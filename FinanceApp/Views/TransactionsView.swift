@@ -1,16 +1,12 @@
-// TransactionsView.swift
-// Screen 1: Day navigator + list transaksi + search
-// Refactored: @Query replaces TransactionStore fetch logic
-//             ViewModel handles display logic and calculations
-//             modelContext handles writes directly
+// Vialo 2.0
 
 import SwiftUI
 import SwiftData
 
 struct TransactionsView: View {
     @Environment(\.modelContext) private var context
-
-    // ✅ @Query replaces txStore.fetchAll() — reactive, automatic
+    @Environment(\.dismiss) private var dismiss
+    
     @Query(sort: \Transaction.date, order: .reverse)
     private var transactions: [Transaction]
 
