@@ -14,6 +14,8 @@ struct TransactionsView: View {
     @State private var showCalendar = false
     @State private var selectedTransaction: Transaction?
     @State private var showNewTransaction = false
+    @State private var showRecurringList = false
+    @State private var showBillSplit = false
 
     private var isSearching: Bool { viewModel.isSearching }
 
@@ -39,10 +41,10 @@ struct TransactionsView: View {
                     if displayedTransactions.isEmpty {
                         Spacer()
                         EmptyStateView(
-                            title: isSearching ? "Tidak ditemukan" : "Belum ada transaksi",
+                            title: isSearching ? "No results found" : "No transactions yet",
                             subtitle: isSearching
-                                ? "Coba kata kunci lain"
-                                : "Ketuk + untuk menambahkan transaksi"
+                                ? "Try another keyword"
+                                : "Tap + to add a transaction"
                         )
                         Spacer()
                     } else if isSearching {
@@ -60,24 +62,53 @@ struct TransactionsView: View {
                         .fontWeight(.semibold)
                         .foregroundStyle(.white)
                         .frame(width: 56, height: 56)
-                        .background(Color.purple)
+                        .background(Color.financeAccent)
                         .clipShape(Circle())
-                        .shadow(color: .purple.opacity(0.4), radius: 12, x: 0, y: 6)
+                        .shadow(color: Color.financeAccent.opacity(0.35), radius: 12, x: 0, y: 6)
                 }
                 .padding(.trailing, 24)
                 .padding(.bottom, 30)
-                .accessibilityLabel("Tambah transaksi baru")
+                .accessibilityLabel("Add new transaction")
             }
-            // ✅ No more .environment(store) passing — NewTransactionView
-            // reads modelContext directly from the environment
-            .sheet(isPresented: $showNewTransaction) {
-                NewTransactionView(mode: .add)
+            .onTapGesture { hideKeyboard() }
+           
+            .navigationDestination(isPresented: $showNewTransaction) {
+                NewTransactionView(mode: .add, initialDate: viewModel.selectedDate)
             }
             .sheet(item: $selectedTransaction) { tx in
-                NewTransactionView(mode: .edit(tx))
+                NavigationStack {
+                    NewTransactionView(mode: .edit(tx))
+                }
+            }
+            .sheet(isPresented: $showRecurringList) {
+                RecurringRulesListView()
+            }
+            .sheet(isPresented: $showBillSplit) {
+                NavigationStack {
+                    ReceiptScanView()
+                }
             }
             .navigationTitle("Transactions")
             .navigationBarTitleDisplayMode(.large)
+            .toolbar(showNewTransaction ? .hidden : .visible, for: .tabBar)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showBillSplit = true
+                    } label: {
+                        Image(systemName: "receipt")
+                    }
+                    .accessibilityLabel("Split a bill")
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showRecurringList = true
+                    } label: {
+                        Image(systemName: "repeat")
+                    }
+                    .accessibilityLabel("Manage recurring transactions")
+                }
+            }
         }
     }
 
@@ -88,10 +119,10 @@ struct TransactionsView: View {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            TextField("Cari transaksi...", text: $viewModel.searchQuery)
+            TextField("Search transactions...", text: $viewModel.searchQuery)
                 .textFieldStyle(.plain)
-                .accessibilityLabel("Cari transaksi")
-                .accessibilityHint("Ketik untuk mencari di semua transaksi")
+                .accessibilityLabel("Search transactions")
+                .accessibilityHint("Type to search all transactions")
             if !viewModel.searchQuery.isEmpty {
                 Button {
                     viewModel.searchQuery = ""
@@ -99,7 +130,7 @@ struct TransactionsView: View {
                     Image(systemName: "xmark.circle.fill")
                         .foregroundStyle(.secondary)
                 }
-                .accessibilityLabel("Hapus pencarian")
+                .accessibilityLabel("Clear search")
             }
         }
         .padding(10)
@@ -118,19 +149,19 @@ struct TransactionsView: View {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 16, weight: .semibold))
             }
-            .accessibilityLabel("Hari sebelumnya")
+            .accessibilityLabel("Previous day")
             .buttonStyle(.plain)
 
             Button {
                 showCalendar.toggle()
             } label: {
-                Text(viewModel.selectedDate.isToday ? "Hari Ini" : viewModel.selectedDate.dayMonthYear)
+                Text(viewModel.selectedDate.isToday ? "Today" : viewModel.selectedDate.dayMonthYear)
                     .font(.headline)
                     .foregroundStyle(.primary)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Tanggal \(viewModel.selectedDate.dayMonthYear)")
-            .accessibilityHint("Ketuk untuk membuka kalender")
+            .accessibilityLabel("Date \(viewModel.selectedDate.dayMonthYear)")
+            .accessibilityHint("Tap to open calendar")
             .accessibilityAddTraits(.isButton)
             .popover(isPresented: $showCalendar) {
                 calendarPicker
@@ -152,7 +183,7 @@ struct TransactionsView: View {
             }
             .buttonStyle(.plain)
             .disabled(Calendar.current.isDateInToday(viewModel.selectedDate))
-            .accessibilityLabel("Hari berikutnya")
+            .accessibilityLabel("Next day")
         }
         .padding(.vertical, 8)
     }
@@ -160,13 +191,13 @@ struct TransactionsView: View {
     private var calendarPicker: some View {
         VStack {
             DatePicker(
-                "Pilih tanggal",
+                "Choose date",
                 selection: $viewModel.selectedDate,
                 in: ...Date(),
                 displayedComponents: .date
             )
             .datePickerStyle(.graphical)
-            .accentColor(.purple)
+            .accentColor(Color.financeAccent)
             .onChange(of: viewModel.selectedDate) { showCalendar = false }
             .padding()
         }
@@ -188,12 +219,18 @@ struct TransactionsView: View {
     private var dayTransactionsList: some View {
         List {
             ForEach(displayedTransactions) { tx in
-                // ✅ TransactionRow now reads tx.category and tx.wallet directly
-                // No more catStore.find(id:) or walletStore.find(id:)
                 TransactionRow(transaction: tx)
                     .contentShape(Rectangle())
                     .onTapGesture { selectedTransaction = tx }
                     .listRowSeparator(.hidden)
+                    .swipeActions(edge: .trailing) {
+                        Button(role: .destructive) {
+                            context.delete(tx)
+                            try? context.save()
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
+                    }
             }
         }
         .listStyle(.plain)

@@ -1,11 +1,5 @@
-//
-//  RecurringListView.swift
-//  FinanceApp2.0
-//
-//  Created by Ria Angela Tanujaya on 21/06/26.
-//
-
-
+// RecurringRulesListView.swift
+// Lists all recurring rules. Lets the user create, edit, pause, and delete them.
 
 import SwiftUI
 import SwiftData
@@ -13,6 +7,7 @@ import SwiftData
 struct RecurringRulesListView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.colorScheme)  private var colorScheme
+    @Environment(\.dismiss)      private var dismiss
 
     @Query(sort: \RecurringRule.title) private var rules: [RecurringRule]
 
@@ -35,6 +30,7 @@ struct RecurringRulesListView: View {
                                 .onTapGesture { selectedRule = rule }
                                 .swipeActions(edge: .trailing) {
                                     Button(role: .destructive) {
+                                        NotificationManager.shared.cancelReminder(for: rule)
                                         context.delete(rule)
                                         try? context.save()
                                     } label: {
@@ -43,12 +39,16 @@ struct RecurringRulesListView: View {
                                 }
                         }
                     }
-                    .listStyle(.plain)
+                    //.listStyle(.plain)
                 }
             }
             .navigationTitle("Recurring")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: { Image(systemName: "xmark") }
+                        .accessibilityLabel("Close")
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         showAddForm = true
@@ -130,6 +130,12 @@ struct RecurringRulesListView: View {
             set: { isActive in
                 rule.isPaused = !isActive
                 try? context.save()
+
+                let viewModel = RecurringRuleViewModel()
+                let cursor = rule.lastGeneratedDate ?? rule.anchorDate
+                let anchorDay = Calendar.current.component(.day, from: rule.anchorDate)
+                let next = viewModel.nextDueDate(after: cursor, frequency: rule.frequency, anchorDay: anchorDay)
+                NotificationManager.shared.syncReminder(for: rule, nextDueDate: next)
             }
         )
     }

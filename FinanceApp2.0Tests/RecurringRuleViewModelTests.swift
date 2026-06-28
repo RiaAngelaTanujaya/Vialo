@@ -1,3 +1,11 @@
+//
+//  RecurringRuleViewModelTests.swift
+//  FinanceApp2.0
+//
+//  Created by Ria Angela Tanujaya on 21/06/26.
+//
+
+
 // RecurringRuleViewModelTests.swift
 // Tests the calendar-correct date math and the catch-up generation loop —
 // this is the riskiest logic in the app, since a bug here means duplicate
@@ -5,7 +13,9 @@
 
 import Testing
 import SwiftData
-@testable import FinanceApp
+import Foundation
+@testable import FinanceApp2_0
+
 
 struct RecurringRuleViewModelTests {
 
@@ -37,11 +47,12 @@ struct RecurringRuleViewModelTests {
         // clamp to the last valid day of each short month.
         let jan31 = date("2026-01-31")
 
-        let feb = viewModel.nextDueDate(after: jan31, frequency: .monthly)!
+        let feb = viewModel.nextDueDate(after: jan31, frequency: .monthly, anchorDay: 31)!
         #expect(Calendar.current.component(.month, from: feb) == 2)
         #expect(Calendar.current.component(.day, from: feb) == 28) // 2026 is not a leap year
+        
 
-        let mar = viewModel.nextDueDate(after: feb, frequency: .monthly)!
+        let mar = viewModel.nextDueDate(after: feb, frequency: .monthly, anchorDay: 31)!
         #expect(Calendar.current.component(.month, from: mar) == 3)
         #expect(Calendar.current.component(.day, from: mar) == 31)
     }

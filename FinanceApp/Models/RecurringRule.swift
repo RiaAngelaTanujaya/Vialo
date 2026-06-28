@@ -1,10 +1,3 @@
-//
-//  ReccuringRule.swift
-//  FinanceApp2.0
-//
-//  Created by Ria Angela Tanujaya on 21/06/26.
-//
-
 import Foundation
 import SwiftData
 
@@ -29,13 +22,13 @@ enum RecurrenceFrequency: String, Codable, CaseIterable {
 
 @Model
 class RecurringRule {
-    var id: UUID
+    var id: UUID = UUID()
 
     // MARK: - Identity (same shape as Transaction, so generating
     // a real Transaction from this rule is just copying these fields across)
-    var title: String
-    var type: TransactionType
-    var amount: Int
+    var title: String = ""
+    var type: TransactionType = TransactionType.expense
+    var amount: Int = 0
     var note: String?
 
     @Relationship(deleteRule: .nullify)
@@ -45,15 +38,15 @@ class RecurringRule {
     var wallet: Wallet?
 
     // MARK: - Schedule
-    var frequency: RecurrenceFrequency
-    var anchorDate: Date        // the date this rule "anchors" to — e.g. the 25th of the month
+    var frequency: RecurrenceFrequency = RecurrenceFrequency.monthly
+    var anchorDate: Date = Date()        // the date this rule "anchors" to — e.g. the 25th of the month
     var endDate: Date?          // nil means "repeats forever"
-    var isPaused: Bool
+    var isPaused: Bool = false
     var lastGeneratedDate: Date? // tracks the most recent occurrence we've created, so we never duplicate or skip one
 
     // MARK: - Reminder (used later by the bill reminders feature)
-    var reminderEnabled: Bool
-    var reminderLeadDays: Int
+    var reminderEnabled: Bool = false
+    var reminderLeadDays: Int = 1
 
     init(
         title: String,

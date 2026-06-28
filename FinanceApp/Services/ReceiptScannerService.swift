@@ -1,3 +1,11 @@
+//
+//  ReceiptScannerService.swift
+//  FinanceApp2.0
+//
+//  Created by Ria Angela Tanujaya on 21/06/26.
+//
+
+
 // ReceiptScannerService.swift
 // Uses Vision's text recognition to pull raw lines off a receipt photo,
 // then a lightweight heuristic parser turns "name ... number" lines into

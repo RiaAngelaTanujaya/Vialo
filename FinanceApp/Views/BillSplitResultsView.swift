@@ -1,3 +1,11 @@
+//
+//  BillSplitResultsView.swift
+//  FinanceApp2.0
+//
+//  Created by Ria Angela Tanujaya on 21/06/26.
+//
+
+
 // BillSplitResultsView.swift
 // Shows the computed per-person split and lets the user share it via
 // the system share sheet (text summary — works in any chat app).

@@ -16,9 +16,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "6288D3AE2FE10DAD0078990C"
-               BuildableName = "FinanceApp.app"
-               BlueprintName = "FinanceApp"
-               ReferencedContainer = "container:FinanceApp.xcodeproj">
+               BuildableName = "FinanceApp2.0.app"
+               BlueprintName = "FinanceApp2.0"
+               ReferencedContainer = "container:FinanceApp2.0.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -29,6 +29,19 @@
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES"
       shouldAutocreateTestPlan = "YES">
+      <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "6288D4642FE7F8C70078990C"
+               BuildableName = "FinanceApp2.0Tests.xctest"
+               BlueprintName = "FinanceApp2.0Tests"
+               ReferencedContainer = "container:FinanceApp2.0.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+      </Testables>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
@@ -46,9 +59,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "6288D3AE2FE10DAD0078990C"
-            BuildableName = "FinanceApp.app"
-            BlueprintName = "FinanceApp"
-            ReferencedContainer = "container:FinanceApp.xcodeproj">
+            BuildableName = "FinanceApp2.0.app"
+            BlueprintName = "FinanceApp2.0"
+            ReferencedContainer = "container:FinanceApp2.0.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -63,9 +76,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "6288D3AE2FE10DAD0078990C"
-            BuildableName = "FinanceApp.app"
-            BlueprintName = "FinanceApp"
-            ReferencedContainer = "container:FinanceApp.xcodeproj">
+            BuildableName = "FinanceApp2.0.app"
+            BlueprintName = "FinanceApp2.0"
+            ReferencedContainer = "container:FinanceApp2.0.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

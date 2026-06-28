@@ -1,3 +1,11 @@
+//
+//  ReportsViewModelTests.swift
+//  FinanceApp2.0
+//
+//  Created by Ria Angela Tanujaya on 21/06/26.
+//
+
+
 // ReportsViewModelTests.swift
 // Tests the monthly filtering, sums, and category grouping logic behind
 // the Reports tab — including a regression test for the duplicate
@@ -7,7 +15,7 @@
 
 import Testing
 import Foundation
-@testable import FinanceApp
+@testable import FinanceApp2_0
 
 struct ReportsViewModelTests {
 

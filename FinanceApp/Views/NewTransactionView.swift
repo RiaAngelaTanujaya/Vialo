@@ -1,8 +1,11 @@
 // NewTransactionView.swift
-// Screen 3: Form tambah / edit transaksi
-// Refactored: Stores removed — modelContext handles writes directly
-//             @Query fetches categories and wallets
-//             tx.category and tx.wallet used directly (no UUID matching)
+// Updated:
+// 1. hasAttemptedSave → inline validation errors
+// 2. Save button moved to bottom of form
+// 3. .presentationDetents on sheets
+// 4. Pre-select first category + wallet on add mode
+// 5. Tab bar hidden on push
+// 6. Amount formats with thousands separator as you type
 
 import SwiftUI
 import SwiftData
@@ -15,33 +18,49 @@ enum TransactionFormMode {
 struct NewTransactionView: View {
     @Environment(\.dismiss)       private var dismiss
     @Environment(\.modelContext)  private var context
+    @Environment(\.colorScheme)   private var colorScheme
 
-    // ✅ @Query replaces catStore.categories and walletStore.wallets
     @Query(sort: \Category.name) private var categories: [Category]
     @Query(sort: \Wallet.name)   private var wallets: [Wallet]
 
     let mode: TransactionFormMode
+    var initialDate: Date = Date()
 
     // MARK: - Form state
-    @State private var type: TransactionType     = .expense
-    @State private var amountText: String        = ""
-    @State private var description: String       = ""
+    @State private var type: TransactionType  = .expense
+    @State private var amountText: String     = ""
+    @State private var description: String    = ""
     @State private var selectedCategory: Category?
     @State private var selectedWallet: Wallet?
-    @State private var date: Date                = Date()
-    @State private var note: String              = ""
+    @State private var date: Date             = Date()
+    @State private var note: String           = ""
 
     // UI state
-    @State private var showDatePicker            = false
-    @State private var showNewCategory           = false
-    @State private var showNewWallet             = false
-    @State private var deleteConfirmPending      = false
+    @State private var showDatePicker         = false
+    @State private var showNewCategory        = false
+    @State private var showNewWallet          = false
+    @State private var deleteConfirmPending   = false
     @State private var deleteResetTask: Task<Void, Never>?
 
-    private var isValid: Bool {
-        !amountText.isEmpty &&
-        Int(amountText) != nil &&
+   
+    @State private var hasAttemptedSave       = false
+
+    // MARK: - Validation
+    private var amountIsValid: Bool {
+        !amountText.isEmpty && rawAmount != nil
+    }
+
+    private var descriptionIsValid: Bool {
         !description.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    private var isValid: Bool {
+        amountIsValid && descriptionIsValid
+    }
+
+    // Raw integer from formatted string (strips "." thousands separators)
+    private var rawAmount: Int? {
+        Int(amountText.replacingOccurrences(of: ".", with: ""))
     }
 
     private var isEditMode: Bool {
@@ -50,62 +69,104 @@ struct NewTransactionView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 20) {
-                    typeToggle
-                    amountField
-                    descriptionField
-                    categorySection
-                    walletSection
-                    dateSection
-                    noteField
+        ScrollView {
+            VStack(spacing: 20) {
+                typeToggle
+                amountField
+                descriptionField
+                categorySection
+                walletSection
+                dateSection
+                noteField
+                saveButton
 
-                    if isEditMode {
-                        deleteButton
-                    }
-
-                    Spacer(minLength: 24)
+                if isEditMode {
+                    deleteButton
+                       
                 }
-                .padding()
+
+                Spacer(minLength: 24)
             }
-            .navigationTitle(isEditMode ? "Edit Transaksi" : "Transaksi Baru")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
+            .padding()
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .navigationTitle(isEditMode ? "Edit Transaction" : "New Transaction")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if isEditMode {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Batal") { dismiss() }
-                        .accessibilityLabel("Batal, tutup form")
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(isEditMode ? "Simpan" : "Tambah") { save() }
-                        .fontWeight(.semibold)
-                        .disabled(!isValid)
-                        .accessibilityLabel(isEditMode
-                            ? "Simpan perubahan transaksi"
-                            : "Tambah transaksi baru")
-                        .accessibilityHint(isValid ? "" : "Isi jumlah dan deskripsi terlebih dahulu")
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                    }
+                    .accessibilityLabel("Cancel editing transaction")
                 }
             }
         }
-        .onAppear { prefillIfEditing() }
+//        .toolbar(.hidden, for: .tabBar)
+        .onAppear { setup() }
+    }
+
+    // MARK: - Setup
+
+    private func setup() {
+        if case .edit(let tx) = mode {
+            // Edit mode: prefill existing values
+            type             = tx.type
+            amountText       = formatAmount(tx.amount)
+            description      = tx.title
+            selectedCategory = tx.category
+            selectedWallet   = tx.wallet
+            date             = tx.date
+            note             = tx.note ?? ""
+        } else {
+            
+            selectedCategory = categories.first
+            selectedWallet   = wallets.first
+            date             = initialDate 
+        }
+    }
+
+    // MARK: - Amount formatting
+
+    // Formats an Int to Indonesian thousands: 1200000 → "1.200.000"
+    private func formatAmount(_ value: Int) -> String {
+        let formatter = NumberFormatter()
+        formatter.groupingSeparator = "."
+        formatter.groupingSize = 3
+        formatter.usesGroupingSeparator = true
+        return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
+    }
+
+    // Called on every keystroke — keeps only digits then reformats
+    private func onAmountChange(_ raw: String) {
+        let digits = raw.replacingOccurrences(of: ".", with: "")
+            .filter { $0.isNumber }
+        if let value = Int(digits) {
+            amountText = formatAmount(value)
+        } else {
+            amountText = ""
+        }
     }
 
     // MARK: - Form sections
 
     private var typeToggle: some View {
-        Picker("Tipe", selection: $type) {
-            Text("Pengeluaran").tag(TransactionType.expense)
-            Text("Pemasukan").tag(TransactionType.income)
+        Picker("Type", selection: $type) {
+            Text("Expense").tag(TransactionType.expense)
+            Text("Income").tag(TransactionType.income)
         }
         .pickerStyle(.segmented)
-        .accessibilityLabel("Tipe transaksi")
+        .accessibilityLabel("Transaction type")
     }
 
     private var amountField: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Jumlah")
+            Text("Amount")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+
             HStack {
                 Text("Rp")
                     .font(.title2)
@@ -114,32 +175,81 @@ struct NewTransactionView: View {
                 TextField("0", text: $amountText)
                     .font(.title2)
                     .fontWeight(.medium)
-                    .foregroundStyle(type == .income ? .green : .primary)
+                    .foregroundStyle(type == .income ? Color.financeIncome : Color.primary)
                     .keyboardType(.numberPad)
-                    .accessibilityLabel("Jumlah dalam Rupiah")
+                
+                    .onChange(of: amountText) { _, new in onAmountChange(new) }
+                    .accessibilityLabel("Amount in Rupiah")
             }
             .padding()
             .background(Color(.systemGray6))
             .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(
+                        hasAttemptedSave && !amountIsValid ? Color.financeDanger.opacity(0.8) : Color.clear,
+                        lineWidth: 1.5
+                    )
+            )
+
+          
+            if hasAttemptedSave && !amountIsValid {
+                Text("Amount is required")
+                    .font(.caption)
+                    .foregroundStyle(Color.financeDanger)
+                    .transition(.opacity)
+            }
         }
+        .onTapGesture { hideKeyboard() }
     }
 
     private var descriptionField: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Deskripsi")
+            Text("Description")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            TextField("Untuk apa ini?", text: $description)
-                .padding()
-                .background(Color(.systemGray6))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .accessibilityLabel("Deskripsi transaksi")
+
+            HStack {
+                TextField("What is this for?", text: $description)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.sentences)
+                    .accessibilityLabel("Transaction description")
+
+                if !description.isEmpty {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            description = ""
+                        }
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityLabel("Clear description")
+                }
+            }
+            .padding()
+            .background(Color(.systemGray6))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(
+                        hasAttemptedSave && !descriptionIsValid ? Color.financeDanger.opacity(0.8) : Color.clear,
+                        lineWidth: 1.5
+                    )
+            )
+
+            if hasAttemptedSave && !descriptionIsValid {
+                Text("Description is required")
+                    .font(.caption)
+                    .foregroundStyle(Color.financeDanger)
+                    .transition(.opacity)
+            }
         }
     }
 
     private var categorySection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Kategori")
+            Text("Category")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -160,22 +270,25 @@ struct NewTransactionView: View {
                                 .foregroundStyle(.secondary)
                         }
                         .frame(height: 52)
-                        Text("Baru")
+                        Text("New")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Buat kategori baru")
+                .accessibilityLabel("Create new category")
             }
         }
+       
         .sheet(isPresented: $showNewCategory) {
-            // ✅ Write directly via modelContext — no CategoryStore needed
             NewCategorySheet { name, icon, color in
                 let cat = Category(name: name, icon: icon, color: color)
                 context.insert(cat)
                 try? context.save()
+                selectedCategory = cat  // auto-select newly created category
             }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
         }
     }
 
@@ -191,19 +304,20 @@ struct NewTransactionView: View {
                               : Color(.systemGray6))
                     Image(systemName: cat.icon)
                         .font(.system(size: 18))
-                        .foregroundStyle(Color(hex: cat.color))
+                        .foregroundStyle(Color.accessibleHex(cat.color, for: colorScheme))
                 }
                 .frame(height: 52)
                 .overlay(
                     RoundedRectangle(cornerRadius: 10)
                         .stroke(selectedCategory?.id == cat.id
-                                ? Color(hex: cat.color)
+                                ? Color.accessibleHex(cat.color, for: colorScheme)
                                 : .clear, lineWidth: 1.5)
                 )
                 Text(cat.name)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
         }
         .buttonStyle(.plain)
@@ -213,7 +327,7 @@ struct NewTransactionView: View {
 
     private var walletSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Dompet")
+            Text("Wallet")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -225,7 +339,7 @@ struct NewTransactionView: View {
                     Button {
                         showNewWallet = true
                     } label: {
-                        Label("Baru", systemImage: "plus")
+                        Label("New", systemImage: "plus")
                             .font(.subheadline)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
@@ -233,18 +347,21 @@ struct NewTransactionView: View {
                             .clipShape(Capsule())
                             .foregroundStyle(.secondary)
                     }
-                    .accessibilityLabel("Tambah dompet baru")
+                    .accessibilityLabel("Add new wallet")
                 }
                 .padding(.horizontal, 2)
             }
         }
+     
         .sheet(isPresented: $showNewWallet) {
-            // ✅ Write directly via modelContext — no WalletStore needed
             NewWalletSheet { name, icon, color in
                 let wallet = Wallet(name: name, icon: icon, color: color)
                 context.insert(wallet)
                 try? context.save()
+                selectedWallet = wallet
             }
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
         }
     }
 
@@ -266,12 +383,12 @@ struct NewTransactionView: View {
             .clipShape(Capsule())
             .overlay(
                 Capsule().stroke(
-                    selectedWallet?.id == wallet.id ? Color(hex: wallet.color) : .clear,
+                    selectedWallet?.id == wallet.id ? Color.accessibleHex(wallet.color, for: colorScheme) : .clear,
                     lineWidth: 1.5
                 )
             )
             .foregroundStyle(selectedWallet?.id == wallet.id
-                             ? Color(hex: wallet.color)
+                             ? Color.accessibleHex(wallet.color, for: colorScheme)
                              : .secondary)
         }
         .buttonStyle(.plain)
@@ -281,7 +398,7 @@ struct NewTransactionView: View {
 
     private var dateSection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Tanggal")
+            Text("Date")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Button {
@@ -291,7 +408,7 @@ struct NewTransactionView: View {
             } label: {
                 HStack {
                     Image(systemName: "calendar")
-                        .foregroundStyle(.purple)
+                        .foregroundStyle(Color.financeAccent)
                         .accessibilityHidden(true)
                     Text(date.dayMonthYear)
                         .foregroundStyle(.primary)
@@ -304,19 +421,19 @@ struct NewTransactionView: View {
                 .background(Color(.systemGray6))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
             }
-            .accessibilityLabel("Tanggal transaksi: \(date.dayMonthYear)")
-            .accessibilityHint("Ketuk untuk memilih tanggal")
-            .accessibilityValue(showDatePicker ? "Kalender terbuka" : "Kalender tertutup")
+            .accessibilityLabel("Transaction date: \(date.dayMonthYear)")
+            .accessibilityHint("Tap to choose a date")
+            .accessibilityValue(showDatePicker ? "Calendar open" : "Calendar closed")
 
             if showDatePicker {
                 DatePicker(
-                    "Pilih tanggal",
+                    "Choose date",
                     selection: $date,
                     in: ...Date(),
                     displayedComponents: .date
                 )
                 .datePickerStyle(.graphical)
-                .accentColor(.purple)
+                .accentColor(Color.financeAccent)
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
@@ -324,24 +441,62 @@ struct NewTransactionView: View {
 
     private var noteField: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Catatan (opsional)")
+            Text("Note (optional)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            TextField("Tambahkan catatan...", text: $note, axis: .vertical)
-                .lineLimit(2...4)
-                .padding()
-                .background(Color(.systemGray6))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
-                .accessibilityLabel("Catatan tambahan")
+
+            HStack(alignment: .top) {
+                TextField("Add a note...", text: $note, axis: .vertical)
+                    .lineLimit(2...4)
+                    .accessibilityLabel("Additional note")
+
+                if !note.isEmpty {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            note = ""
+                        }
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                    }
+                    .accessibilityLabel("Clear note")
+                }
+            }
+            .padding()
+            .background(Color(.systemGray6))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
         }
     }
 
+   
+    private var saveButton: some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                hasAttemptedSave = true
+            }
+            guard isValid else { return }
+            save()
+        } label: {
+            Text(isEditMode ? "Save Changes" : "Add Transaction")
+                .font(.body)
+                .fontWeight(.semibold)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(isValid ? Color.financeAccent : Color(.systemGray4))
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+        }
+        .animation(.easeInOut(duration: 0.2), value: isValid)
+        .accessibilityLabel(isEditMode ? "Save transaction changes" : "Add new transaction")
+        .accessibilityHint(!isValid ? "Enter an amount and description first" : "")
+    }
+
+    // Two-tap delete (edit mode only)
     private var deleteButton: some View {
         Button {
             if deleteConfirmPending {
                 deleteResetTask?.cancel()
                 if case .edit(let tx) = mode {
-                    // ✅ Delete directly via modelContext — no txStore.delete() needed
                     context.delete(tx)
                     try? context.save()
                 }
@@ -350,57 +505,41 @@ struct NewTransactionView: View {
                 deleteConfirmPending = true
                 UIAccessibility.post(
                     notification: .announcement,
-                    argument: "Ketuk sekali lagi untuk menghapus transaksi"
+                    argument: "Tap once more to delete this transaction"
                 )
                 deleteResetTask = Task {
                     try? await Task.sleep(nanoseconds: 3_000_000_000)
-                    if !Task.isCancelled {
-                        deleteConfirmPending = false
-                    }
+                    if !Task.isCancelled { deleteConfirmPending = false }
                 }
             }
         } label: {
-            Text(deleteConfirmPending ? "Ketuk Lagi untuk Hapus" : "Hapus Transaksi")
+            Text(deleteConfirmPending ? "Tap Again to Delete" : "Delete Transaction")
                 .font(.body)
                 .fontWeight(.medium)
-                .foregroundStyle(.red)
+                .foregroundStyle(Color.financeDanger)
                 .frame(maxWidth: .infinity)
                 .padding()
-                .background(Color.red.opacity(0.08))
+                .background(Color.financeDanger.opacity(0.12))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
         }
         .accessibilityLabel(deleteConfirmPending
-            ? "Konfirmasi hapus transaksi, ketuk lagi untuk menghapus"
-            : "Hapus transaksi ini")
+            ? "Confirm transaction deletion, tap again to delete"
+            : "Delete this transaction")
     }
 
-    // MARK: - Actions
-
-    private func prefillIfEditing() {
-        if case .edit(let tx) = mode {
-            type             = tx.type
-            amountText       = "\(tx.amount)"
-            description      = tx.title
-            // ✅ Direct relationship access — no UUID matching needed
-            selectedCategory = tx.category
-            selectedWallet   = tx.wallet
-            date             = tx.date
-            note             = tx.note ?? ""
-        }
-    }
+    // MARK: - Save
 
     private func save() {
-        guard let amount = Int(amountText) else { return }
+        guard let amount = rawAmount else { return }
 
         switch mode {
         case .add:
-            // ✅ Pass real objects, not UUIDs
             let tx = Transaction(
                 title:    description,
                 type:     type,
                 amount:   amount,
-                category: selectedCategory ?? categories.first,
-                wallet:   selectedWallet   ?? wallets.first,
+                category: selectedCategory,
+                wallet:   selectedWallet,
                 date:     date,
                 note:     note.isEmpty ? nil : note
             )
@@ -411,8 +550,8 @@ struct NewTransactionView: View {
             tx.title    = description
             tx.type     = type
             tx.amount   = amount
-            tx.category = selectedCategory ?? categories.first
-            tx.wallet   = selectedWallet   ?? wallets.first
+            tx.category = selectedCategory
+            tx.wallet   = selectedWallet
             tx.date     = date
             tx.note     = note.isEmpty ? nil : note
             try? context.save()

@@ -1,3 +1,11 @@
+//
+//  ExportViewModelTests.swift
+//  FinanceApp2.0
+//
+//  Created by Ria Angela Tanujaya on 21/06/26.
+//
+
+
 // ExportViewModelTests.swift
 // Tests CSV generation — especially the escaping logic, since a title or
 // note containing a comma or quote can silently corrupt the whole file
@@ -5,7 +13,8 @@
 
 import Testing
 import Foundation
-@testable import FinanceApp
+@testable import FinanceApp2_0
+
 
 struct ExportViewModelTests {
 

@@ -1,3 +1,11 @@
+//
+//  BillSplitReviewView.swift
+//  FinanceApp2.0
+//
+//  Created by Ria Angela Tanujaya on 21/06/26.
+//
+
+
 // BillSplitReviewView.swift
 // The scan produced a guess. This screen is where that guess becomes
 // the truth — every name, amount, and row is editable, addable, deletable.

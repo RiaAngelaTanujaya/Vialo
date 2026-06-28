@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		6288D4692FE7F8C70078990C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6288D3A72FE10DAD0078990C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6288D3AE2FE10DAD0078990C;
+			remoteInfo = FinanceApp2.0;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
-		6288D3AF2FE10DAD0078990C /* FinanceApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FinanceApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6288D3AF2FE10DAD0078990C /* FinanceApp2.0.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FinanceApp2.0.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		6288D4652FE7F8C70078990C /* FinanceApp2.0Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FinanceApp2.0Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +27,22 @@
 			path = FinanceApp;
 			sourceTree = "<group>";
 		};
+		6288D4662FE7F8C70078990C /* FinanceApp2.0Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = FinanceApp2.0Tests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		6288D3AC2FE10DAD0078990C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6288D4622FE7F8C70078990C /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				6288D3B12FE10DAD0078990C /* FinanceApp */,
+				6288D4662FE7F8C70078990C /* FinanceApp2.0Tests */,
 				6288D3B02FE10DAD0078990C /* Products */,
 			);
 			sourceTree = "<group>";
@@ -40,7 +64,8 @@
 		6288D3B02FE10DAD0078990C /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				6288D3AF2FE10DAD0078990C /* FinanceApp.app */,
+				6288D3AF2FE10DAD0078990C /* FinanceApp2.0.app */,
+				6288D4652FE7F8C70078990C /* FinanceApp2.0Tests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -48,9 +73,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		6288D3AE2FE10DAD0078990C /* FinanceApp */ = {
+		6288D3AE2FE10DAD0078990C /* FinanceApp2.0 */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 6288D3BC2FE10DAE0078990C /* Build configuration list for PBXNativeTarget "FinanceApp" */;
+			buildConfigurationList = 6288D3BC2FE10DAE0078990C /* Build configuration list for PBXNativeTarget "FinanceApp2.0" */;
 			buildPhases = (
 				6288D3AB2FE10DAD0078990C /* Sources */,
 				6288D3AC2FE10DAD0078990C /* Frameworks */,
@@ -63,12 +88,35 @@
 			fileSystemSynchronizedGroups = (
 				6288D3B12FE10DAD0078990C /* FinanceApp */,
 			);
-			name = FinanceApp;
+			name = FinanceApp2.0;
 			packageProductDependencies = (
 			);
 			productName = FinanceApp;
-			productReference = 6288D3AF2FE10DAD0078990C /* FinanceApp.app */;
+			productReference = 6288D3AF2FE10DAD0078990C /* FinanceApp2.0.app */;
 			productType = "com.apple.product-type.application";
+		};
+		6288D4642FE7F8C70078990C /* FinanceApp2.0Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6288D46B2FE7F8C70078990C /* Build configuration list for PBXNativeTarget "FinanceApp2.0Tests" */;
+			buildPhases = (
+				6288D4612FE7F8C70078990C /* Sources */,
+				6288D4622FE7F8C70078990C /* Frameworks */,
+				6288D4632FE7F8C70078990C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6288D46A2FE7F8C70078990C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				6288D4662FE7F8C70078990C /* FinanceApp2.0Tests */,
+			);
+			name = FinanceApp2.0Tests;
+			packageProductDependencies = (
+			);
+			productName = FinanceApp2.0Tests;
+			productReference = 6288D4652FE7F8C70078990C /* FinanceApp2.0Tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -83,9 +131,13 @@
 					6288D3AE2FE10DAD0078990C = {
 						CreatedOnToolsVersion = 26.5;
 					};
+					6288D4642FE7F8C70078990C = {
+						CreatedOnToolsVersion = 26.5;
+						TestTargetID = 6288D3AE2FE10DAD0078990C;
+					};
 				};
 			};
-			buildConfigurationList = 6288D3AA2FE10DAD0078990C /* Build configuration list for PBXProject "FinanceApp" */;
+			buildConfigurationList = 6288D3AA2FE10DAD0078990C /* Build configuration list for PBXProject "FinanceApp2.0" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -99,13 +151,21 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				6288D3AE2FE10DAD0078990C /* FinanceApp */,
+				6288D3AE2FE10DAD0078990C /* FinanceApp2.0 */,
+				6288D4642FE7F8C70078990C /* FinanceApp2.0Tests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		6288D3AD2FE10DAD0078990C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6288D4632FE7F8C70078990C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +182,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6288D4612FE7F8C70078990C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6288D46A2FE7F8C70078990C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6288D3AE2FE10DAD0078990C /* FinanceApp2.0 */;
+			targetProxy = 6288D4692FE7F8C70078990C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		6288D3BA2FE10DAE0078990C /* Debug */ = {
@@ -318,10 +393,52 @@
 			};
 			name = Release;
 		};
+		6288D46C2FE7F8C70078990C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5Y7SGX7UQ9;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.academy.ria.FinanceApp2-0Tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FinanceApp2.0.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FinanceApp2.0";
+			};
+			name = Debug;
+		};
+		6288D46D2FE7F8C70078990C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5Y7SGX7UQ9;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.academy.ria.FinanceApp2-0Tests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FinanceApp2.0.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FinanceApp2.0";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		6288D3AA2FE10DAD0078990C /* Build configuration list for PBXProject "FinanceApp" */ = {
+		6288D3AA2FE10DAD0078990C /* Build configuration list for PBXProject "FinanceApp2.0" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				6288D3BA2FE10DAE0078990C /* Debug */,
@@ -330,11 +447,20 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		6288D3BC2FE10DAE0078990C /* Build configuration list for PBXNativeTarget "FinanceApp" */ = {
+		6288D3BC2FE10DAE0078990C /* Build configuration list for PBXNativeTarget "FinanceApp2.0" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				6288D3BD2FE10DAE0078990C /* Debug */,
 				6288D3BE2FE10DAE0078990C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		6288D46B2FE7F8C70078990C /* Build configuration list for PBXNativeTarget "FinanceApp2.0Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6288D46C2FE7F8C70078990C /* Debug */,
+				6288D46D2FE7F8C70078990C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

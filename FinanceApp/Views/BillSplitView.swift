@@ -10,8 +10,14 @@ struct BillSplitView: View {
 
     @State private var title: String = ""
     @State private var participantsText: String = ""
-    @State private var lineItems: [BillLineItem] = []
+    @State private var lineItems: [BillLineItem]
     @State private var showResults = false
+
+    // When arriving from a scan, items come pre-filled and already reviewed —
+    // the user just adds participant names and assigns who owes what.
+    init(prefilledItems: [BillLineItem] = []) {
+        self._lineItems = State(initialValue: prefilledItems)
+    }
 
     private var participants: [String] {
         participantsText
@@ -51,12 +57,19 @@ struct BillSplitView: View {
         }
         .navigationTitle("Split a bill")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .cancellationAction) {
-                Button { dismiss() } label: { Image(systemName: "xmark") }
-                    .accessibilityLabel("Cancel")
-            }
-        }
+//        .toolbar {
+//            ToolbarItem(placement: .cancellationAction) {
+//                Button { dismiss() } label: { Image(systemName: "xmark") }
+//                    .accessibilityLabel("Cancel")
+//            }
+//            ToolbarItem(placement: .confirmationAction) {
+//                Button("Calculate") {
+//                    showResults = true
+//                }
+//                .fontWeight(.semibold)
+//                .disabled(!canCalculate)
+//            }
+//        }
         .sheet(isPresented: $showResults) {
             NavigationStack {
                 BillSplitResultsView(split: split)

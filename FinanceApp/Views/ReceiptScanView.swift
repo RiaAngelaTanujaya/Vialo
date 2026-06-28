@@ -5,6 +5,8 @@
 import SwiftUI
 
 struct ReceiptScanView: View {
+    @Environment(\.dismiss) private var dismiss
+
     @State private var showCamera = false
     @State private var showLibrary = false
     @State private var capturedImage: UIImage?
@@ -86,6 +88,12 @@ struct ReceiptScanView: View {
         .padding(.bottom, 32)
         .navigationTitle("Split a bill")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button { dismiss() } label: { Image(systemName: "xmark") }
+                    .accessibilityLabel("Cancel")
+            }
+        }
         .fullScreenCover(isPresented: $showCamera) {
             ReceiptImagePicker(source: .camera) { image in
                 capturedImage = image
